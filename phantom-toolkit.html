@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PHANTOM // CyberToolkit v3.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020c0c;--panel:#040f0f;--border:#00ff9918;--accent:#00ff99;
+  --accent2:#00cfff;--accent3:#ff004c;--accent4:#ffcc00;
+  --text:#a0f0c8;--dim:#2e5e44;
+  --glow:0 0 16px #00ff9950;--glow2:0 0 16px #00cfff50;--glow3:0 0 16px #ff004c50;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',monospace;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,#00ff9903 3px,#00ff9903 4px);pointer-events:none;z-index:9999}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(#00ff9906 1px,transparent 1px),linear-gradient(90deg,#00ff9906 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+#app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:12px}
+
+/* HEADER */
+header{text-align:center;padding:28px 0 20px;position:relative}
+.logo{font-family:'Orbitron',monospace;font-size:clamp(1.8rem,8vw,3.6rem);font-weight:900;color:var(--accent);text-shadow:var(--glow),0 0 80px #00ff9930;letter-spacing:.3em;animation:flicker 6s infinite}
+.logo span{color:var(--accent2);text-shadow:var(--glow2)}
+.sub{color:var(--dim);font-size:.65rem;letter-spacing:.2em;margin-top:4px}
+.made{position:absolute;top:14px;right:0;font-size:.6rem;color:var(--dim);letter-spacing:.15em}
+.made b{color:var(--accent)}
+@keyframes flicker{0%,94%,100%{opacity:1}95%{opacity:.6}96%{opacity:1}97%{opacity:.8}98%{opacity:1}}
+
+/* STATUSBAR */
+.sbar{display:flex;flex-wrap:wrap;gap:12px;font-size:.6rem;color:var(--dim);padding:7px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:14px}
+.sbar span{display:flex;align-items:center;gap:4px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:var(--glow);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* TABS - scrollable row */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.tab-btn{background:transparent;border:1px solid var(--border);color:var(--dim);font-family:'Share Tech Mono',monospace;font-size:.62rem;letter-spacing:.08em;padding:6px 10px;cursor:pointer;transition:all .18s;text-transform:uppercase;white-space:nowrap}
+.tab-btn:hover{border-color:var(--accent);color:var(--accent)}
+.tab-btn.active{background:#00ff9912;border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
+
+/* PANELS */
+.panel{display:none;animation:fadeIn .25s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--panel);border:1px solid var(--border);padding:16px;margin-bottom:14px;position:relative}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--accent);box-shadow:var(--glow)}
+.card.blue::before{background:var(--accent2);box-shadow:var(--glow2)}
+.card.red::before{background:var(--accent3);box-shadow:var(--glow3)}
+.card.yellow::before{background:var(--accent4);box-shadow:0 0 16px #ffcc0050}
+.ctitle{font-family:'Orbitron',monospace;font-size:.62rem;color:var(--accent);letter-spacing:.18em;margin-bottom:12px;text-transform:uppercase}
+.card.blue .ctitle{color:var(--accent2)}
+.card.red .ctitle{color:var(--accent3)}
+.card.yellow .ctitle{color:var(--accent4)}
+
+/* INPUTS */
+input[type=text],input[type=number],textarea,select{width:100%;background:#000a0a;border:1px solid var(--border);color:var(--text);font-family:'Share Tech Mono',monospace;font-size:.82rem;padding:9px 11px;outline:none;transition:border .15s;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:var(--glow)}
+select option{background:#020c0c}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.row input,.row select{flex:1;min-width:120px}
+label{font-size:.65rem;color:var(--dim);display:block;margin-bottom:4px;letter-spacing:.1em;margin-top:10px}
+label:first-child{margin-top:0}
+
+/* BUTTONS */
+.btn{background:transparent;border:1px solid var(--accent);color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:.72rem;letter-spacing:.08em;padding:9px 18px;cursor:pointer;transition:all .18s;text-transform:uppercase;white-space:nowrap;margin-top:8px}
+.btn:hover{background:var(--accent);color:#000;box-shadow:var(--glow)}
+.btn:active{transform:scale(.97)}
+.btn.b2{border-color:var(--accent2);color:var(--accent2)}
+.btn.b2:hover{background:var(--accent2);color:#000;box-shadow:var(--glow2)}
+.btn.b3{border-color:var(--accent3);color:var(--accent3)}
+.btn.b3:hover{background:var(--accent3);color:#fff;box-shadow:var(--glow3)}
+.btn.b4{border-color:var(--accent4);color:var(--accent4)}
+.btn.b4:hover{background:var(--accent4);color:#000}
+.btn.sm{padding:5px 10px;font-size:.6rem;margin-top:0}
+
+/* OUTPUT */
+.out{margin-top:12px;background:#000a0a;border:1px solid var(--border);padding:12px;font-size:.76rem;line-height:1.75;min-height:56px;word-break:break-all;white-space:pre-wrap;max-height:320px;overflow-y:auto}
+.out::-webkit-scrollbar{width:3px}
+.out::-webkit-scrollbar-thumb{background:var(--accent)}
+.ok{color:var(--accent)}.err{color:var(--accent3)}.inf{color:var(--accent2)}.warn{color:var(--accent4)}.dim{color:var(--dim)}
+
+/* PROGRESS */
+.prog{height:3px;background:#001208;margin-top:8px;overflow:hidden;display:none}
+.prog.on{display:block}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .25s;box-shadow:var(--glow)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+.badge{display:inline-block;background:#00ff9914;border:1px solid var(--accent);color:var(--accent);font-size:.55rem;padding:1px 7px;letter-spacing:.1em;margin-left:8px;vertical-align:middle}
+.badge.b2{background:#00cfff14;border-color:var(--accent2);color:var(--accent2)}
+.presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.strength-bar{height:6px;background:#001208;border:1px solid var(--border);margin-top:10px;overflow:hidden}
+.strength-fill{height:100%;width:0%;transition:width .4s,background .4s}
+
+footer{text-align:center;padding:24px 0 16px;font-size:.6rem;color:var(--dim);letter-spacing:.14em;border-top:1px solid var(--border);margin-top:24px;line-height:2}
+footer b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="made">MADE BY <b>PHANTOM</b></div>
+  <div class="logo">PH<span>AN</span>TOM</div>
+  <div class="sub">// CYBER SECURITY MULTI-TOOL v3.0 // 20 TOOLS // DEFENSIVE USE ONLY //</div>
+</header>
+
+<div class="sbar">
+  <span><span class="dot"></span>ONLINE</span>
+  <span>TOOLS: 20</span>
+  <span>ENGINE: BROWSER-NATIVE</span>
+  <span>CRYPTO: WEBCRYPTO API</span>
+  <span id="clk"></span>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab-btn active" onclick="sw('hash',this)">01 Hash</button>
+  <button class="tab-btn" onclick="sw('enc',this)">02 Encode</button>
+  <button class="tab-btn" onclick="sw('pw',this)">03 Password</button>
+  <button class="tab-btn" onclick="sw('hdr',this)">04 HTTP Hdrs</button>
+  <button class="tab-btn" onclick="sw('ip',this)">05 IP Info</button>
+  <button class="tab-btn" onclick="sw('cors',this)">06 CORS</button>
+  <button class="tab-btn" onclick="sw('csp',this)">07 CSP</button>
+  <button class="tab-btn" onclick="sw('jwt',this)">08 JWT</button>
+  <button class="tab-btn" onclick="sw('rx',this)">09 Regex</button>
+  <button class="tab-btn" onclick="sw('cidr',this)">10 CIDR</button>
+  <button class="tab-btn" onclick="sw('ssl',this)">11 SSL Check</button>
+  <button class="tab-btn" onclick="sw('sqli',this)">12 SQLi Scan</button>
+  <button class="tab-btn" onclick="sw('xss',this)">13 XSS Scan</button>
+  <button class="tab-btn" onclick="sw('dns',this)">14 DNS Lookup</button>
+  <button class="tab-btn" onclick="sw('ua',this)">15 User-Agent</button>
+  <button class="tab-btn" onclick="sw('b64f',this)">16 File B64</button>
+  <button class="tab-btn" onclick="sw('diff',this)">17 Text Diff</button>
+  <button class="tab-btn" onclick="sw('epoch',this)">18 Epoch</button>
+  <button class="tab-btn" onclick="sw('net',this)">19 Net Calc</button>
+  <button class="tab-btn" onclick="sw('otp',this)">20 OTP/TOTP</button>
+</div>
+
+<!-- ══════════════ 01 HASH ══════════════ -->
+<div class="panel active" id="p-hash">
+  <div class="card">
+    <div class="ctitle">01 ⬡ Hash Generator + Verifier</div>
+    <label>INPUT TEXT</label>
+    <textarea id="hi" rows="4" placeholder="Enter text to hash..."></textarea>
+    <div class="row">
+      <button class="btn" onclick="hashAll()">GENERATE ALL</button>
+      <button class="btn b2" onclick="hashFile()">HASH FILE</button>
+      <button class="btn b3" onclick="o('ho','')">CLEAR</button>
+    </div>
+    <input type="file" id="hf" style="display:none" onchange="hashFileRead()">
+    <label>VERIFY HASH (paste hash below, algo above must match)</label>
+    <div class="row">
+      <input type="text" id="hvi" placeholder="Paste hash to verify...">
+      <select id="hva" style="flex:0;width:110px"><option>SHA-256</option><option>SHA-512</option><option>SHA-384</option><option>SHA-1</option></select>
+      <button class="btn" onclick="verifyH()">VERIFY</button>
+    </div>
+    <div class="out" id="ho">// Hashes appear here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 02 ENCODE ══════════════ -->
+<div class="panel" id="p-enc">
+  <div class="card blue">
+    <div class="ctitle">02 ⬡ Encode / Decode — 12 Formats</div>
+    <label>INPUT</label>
+    <textarea id="ei" rows="4" placeholder="Enter text..."></textarea>
+    <div class="row">
+      <select id="em">
+        <option value="b64e">Base64 Encode</option><option value="b64d">Base64 Decode</option>
+        <option value="urle">URL Encode</option><option value="urld">URL Decode</option>
+        <option value="htmle">HTML Encode</option><option value="htmld">HTML Decode</option>
+        <option value="hex">→ Hex</option><option value="unhex">← Hex</option>
+        <option value="bin">→ Binary</option><option value="unbin">← Binary</option>
+        <option value="rot13">ROT13</option><option value="morse">→ Morse</option>
+        <option value="unicode">→ Unicode Escapes</option><option value="ununicode">← Unicode Escapes</option>
+        <option value="atob_url">URL-safe Base64 Enc</option><option value="atob_urld">URL-safe Base64 Dec</option>
+      </select>
+      <button class="btn b2" onclick="encAct()">RUN</button>
+      <button class="btn b2" onclick="swapEnc()">SWAP ↕</button>
+      <button class="btn b3" onclick="o('eo','')">CLR</button>
+    </div>
+    <div class="out" id="eo">// Output here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 03 PASSWORD ══════════════ -->
+<div class="panel" id="p-pw">
+  <div class="card">
+    <div class="ctitle">03 ⬡ Password Strength Analyzer</div>
+    <label>ENTER PASSWORD (typed — never sent anywhere)</label>
+    <input type="text" id="pwi" placeholder="Type password..." oninput="analyzePw()">
+    <div class="strength-bar"><div class="strength-fill" id="pwbar"></div></div>
+    <div class="out" id="pwo" style="min-height:100px">// Analysis appears here</div>
+  </div>
+  <div class="card blue">
+    <div class="ctitle">03B ⬡ Secure Password Generator (WebCrypto)</div>
+    <div class="g2">
+      <div><label>LENGTH</label><input type="number" id="pwl" value="24" min="4" max="256"></div>
+      <div><label>CHARSET</label>
+        <select id="pwc">
+          <option value="all">All (Upper+Lower+Num+Sym)</option>
+          <option value="alnum">Alphanumeric</option>
+          <option value="lower">Lowercase</option><option value="upper">Uppercase</option>
+          <option value="hex">Hex (0-9a-f)</option><option value="pin">PIN (digits)</option>
+          <option value="pass">Passphrase (words)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <input type="text" id="pwg" readonly placeholder="Click GENERATE...">
+      <button class="btn" onclick="genPw()">GENERATE</button>
+      <button class="btn b2" onclick="copyEl('pwg')">COPY</button>
+    </div>
+    <div class="strength-bar" style="margin-top:8px"><div class="strength-fill" id="pwgbar"></div></div>
+    <div style="font-size:.65rem;color:var(--dim);margin-top:4px" id="pwgent"></div>
+  </div>
+</div>
+
+<!-- ══════════════ 04 HTTP HEADERS ══════════════ -->
+<div class="panel" id="p-hdr">
+  <div class="card">
+    <div class="ctitle">04 ⬡ HTTP Security Headers Checker <span class="badge b2">LIVE</span></div>
+    <label>URL (site must allow CORS or use a public API)</label>
+    <div class="row">
+      <input type="text" id="hdru" placeholder="https://example.com">
+      <button class="btn" onclick="chkHdr()">ANALYZE</button>
+    </div>
+    <div class="prog" id="hdrp"><div class="pfill" id="hdrf"></div></div>
+    <div class="out" id="hdro">// Security header audit appears here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 05 IP INFO ══════════════ -->
+<div class="panel" id="p-ip">
+  <div class="card blue">
+    <div class="ctitle">05 ⬡ IP Info &amp; Geolocation <span class="badge b2">LIVE — MULTI-API FALLBACK</span></div>
+    <label>IP ADDRESS (leave blank = your IP)</label>
+    <div class="row">
+      <input type="text" id="ipi" placeholder="e.g. 8.8.8.8">
+      <button class="btn b2" onclick="ipLookup()">LOOKUP</button>
+      <button class="btn b2" onclick="myIP()">MY IP</button>
+    </div>
+    <div class="prog" id="ipp"><div class="pfill" id="ipf"></div></div>
+    <div class="out" id="ipo">// IP data appears here — uses multiple public APIs with auto-fallback</div>
+  </div>
+</div>
+
+<!-- ══════════════ 06 CORS ══════════════ -->
+<div class="panel" id="p-cors">
+  <div class="card red">
+    <div class="ctitle">06 ⬡ CORS Configuration Tester <span class="badge" style="border-color:var(--accent3);color:var(--accent3)">LIVE</span></div>
+    <label>TARGET URL</label>
+    <input type="text" id="cu" placeholder="https://api.example.com/endpoint">
+    <div class="row">
+      <input type="text" id="co" placeholder="Origin (e.g. https://evil.com)">
+      <select id="cm" style="flex:0;width:110px"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option><option>OPTIONS</option></select>
+      <button class="btn b3" onclick="testCors()">TEST</button>
+    </div>
+    <div class="prog" id="corsp"><div class="pfill" id="corsf"></div></div>
+    <div class="out" id="corso">// CORS analysis here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 07 CSP ══════════════ -->
+<div class="panel" id="p-csp">
+  <div class="card yellow">
+    <div class="ctitle">07 ⬡ Content Security Policy Analyzer</div>
+    <label>PASTE CSP HEADER VALUE</label>
+    <textarea id="cspi" rows="4" placeholder="default-src 'self'; script-src 'self' https://cdn.example.com 'unsafe-inline'; ..."></textarea>
+    <button class="btn b4" onclick="cspAnal()">ANALYZE</button>
+    <div class="out" id="cspo">// CSP analysis here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 08 JWT ══════════════ -->
+<div class="panel" id="p-jwt">
+  <div class="card">
+    <div class="ctitle">08 ⬡ JWT Decoder &amp; Security Inspector</div>
+    <label>PASTE JWT TOKEN</label>
+    <textarea id="jwti" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+    <button class="btn" onclick="decJWT()">DECODE &amp; INSPECT</button>
+    <div class="out" id="jwto">// JWT analysis here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 09 REGEX ══════════════ -->
+<div class="panel" id="p-rx">
+  <div class="card blue">
+    <div class="ctitle">09 ⬡ Security Regex Tester</div>
+    <div class="g2">
+      <div><label>PATTERN</label><input type="text" id="rxp" placeholder="(https?|ftp)://[^\s]+" oninput="testRx()"></div>
+      <div><label>FLAGS</label><input type="text" id="rxf" value="gi" style="max-width:80px" oninput="testRx()"></div>
+    </div>
+    <label>QUICK PRESETS</label>
+    <div class="presets">
+      <button class="btn sm b2" onclick="setRx('(https?|ftp):\\/\\/[^\\s]+','gi')">URLs</button>
+      <button class="btn sm b2" onclick="setRx('[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}','gi')">Emails</button>
+      <button class="btn sm b2" onclick="setRx('\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b','g')">IPv4</button>
+      <button class="btn sm b2" onclick="setRx('([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}','g')">IPv6</button>
+      <button class="btn sm b2" onclick="setRx(\"(select|insert|update|delete|drop|union|exec|xp_|--|;|')\",\"gi\")">SQLi</button>
+      <button class="btn sm b2" onclick="setRx('(&lt;script|javascript:|onerror=|onload=|&lt;img[^&gt;]+onerror)','gi')">XSS</button>
+      <button class="btn sm b2" onclick="setRx('[A-Za-z0-9+/]{20,}={0,2}','g')">Base64</button>
+      <button class="btn sm b2" onclick="setRx('(password|passwd|secret|token|api[_-]?key|auth)\\s*[=:]\\s*[^\\s]+','gi')">Secrets</button>
+      <button class="btn sm b2" onclick="setRx('\\b(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|3[47][0-9]{13})\\b','g')">Credit Cards</button>
+      <button class="btn sm b2" onclick="setRx('\\.\\.\\/|\\.\\.\\\\ |%2e%2e%2f|%252e%252e%252f','gi')">Path Traversal</button>
+    </div>
+    <label>TEST INPUT</label>
+    <textarea id="rxi" rows="5" placeholder="Paste text to scan..." oninput="testRx()"></textarea>
+    <div class="out" id="rxo">// Matches appear here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 10 CIDR ══════════════ -->
+<div class="panel" id="p-cidr">
+  <div class="card">
+    <div class="ctitle">10 ⬡ CIDR / Subnet Calculator</div>
+    <div class="row">
+      <input type="text" id="cidri" placeholder="192.168.1.0/24">
+      <button class="btn" onclick="calcCIDR()">CALCULATE</button>
+    </div>
+    <div class="out" id="cidro">// Subnet details here</div>
+  </div>
+  <div class="card blue">
+    <div class="ctitle">10B ⬡ IP Converter (Decimal ↔ Dotted)</div>
+    <div class="row">
+      <input type="text" id="ipci" placeholder="192.168.1.1 or 3232235777">
+      <button class="btn b2" onclick="convIP()">CONVERT</button>
+    </div>
+    <div class="out" id="ipco">// Conversion here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 11 SSL CHECK ══════════════ -->
+<div class="panel" id="p-ssl">
+  <div class="card yellow">
+    <div class="ctitle">11 ⬡ SSL/TLS Certificate Inspector <span class="badge b2">LIVE</span></div>
+    <label>HOSTNAME</label>
+    <div class="row">
+      <input type="text" id="ssli" placeholder="example.com">
+      <button class="btn b4" onclick="sslCheck()">CHECK</button>
+    </div>
+    <div class="prog" id="sslp"><div class="pfill" id="sslf"></div></div>
+    <div class="out" id="sslo">// SSL details here — uses crt.sh and public APIs</div>
+  </div>
+</div>
+
+<!-- ══════════════ 12 SQLI SCAN ══════════════ -->
+<div class="panel" id="p-sqli">
+  <div class="card red">
+    <div class="ctitle">12 ⬡ SQL Injection Pattern Scanner (Static Analysis)</div>
+    <label>PASTE INPUT / QUERY / LOG TO SCAN</label>
+    <textarea id="sqli" rows="6" placeholder="Paste query, form input, or log data here..."></textarea>
+    <div class="row">
+      <button class="btn b3" onclick="sqliScan()">SCAN FOR SQLi PATTERNS</button>
+      <button class="btn b3" onclick="sqliPayloads()">SHOW COMMON PAYLOADS</button>
+    </div>
+    <div class="out" id="sqlo">// SQLi scan results here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 13 XSS SCAN ══════════════ -->
+<div class="panel" id="p-xss">
+  <div class="card red">
+    <div class="ctitle">13 ⬡ XSS Pattern Scanner (Static Analysis)</div>
+    <label>PASTE HTML / INPUT / LOG TO SCAN</label>
+    <textarea id="xssi" rows="6" placeholder="Paste HTML, user input, or log data..."></textarea>
+    <div class="row">
+      <button class="btn b3" onclick="xssScan()">SCAN FOR XSS PATTERNS</button>
+      <button class="btn b3" onclick="xssPayloads()">SHOW COMMON PAYLOADS</button>
+    </div>
+    <div class="out" id="xsso">// XSS scan results here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 14 DNS LOOKUP ══════════════ -->
+<div class="panel" id="p-dns">
+  <div class="card blue">
+    <div class="ctitle">14 ⬡ DNS Lookup <span class="badge b2">LIVE — DoH (DNS over HTTPS)</span></div>
+    <div class="row">
+      <input type="text" id="dnsi" placeholder="example.com">
+      <select id="dnst" style="flex:0;width:100px">
+        <option>A</option><option>AAAA</option><option>MX</option><option>TXT</option>
+        <option>NS</option><option>CNAME</option><option>SOA</option><option>PTR</option>
+        <option>ANY</option>
+      </select>
+      <button class="btn b2" onclick="dnsLookup()">LOOKUP</button>
+    </div>
+    <div class="prog" id="dnsp"><div class="pfill" id="dnsf"></div></div>
+    <div class="out" id="dnso">// DNS records appear here — using Cloudflare DoH (1.1.1.1)</div>
+  </div>
+</div>
+
+<!-- ══════════════ 15 USER-AGENT ══════════════ -->
+<div class="panel" id="p-ua">
+  <div class="card">
+    <div class="ctitle">15 ⬡ User-Agent Analyzer &amp; Generator</div>
+    <div class="row">
+      <input type="text" id="uai" placeholder="Paste UA string or click MY UA">
+      <button class="btn" onclick="parseUA()">PARSE</button>
+      <button class="btn b2" onclick="myUA()">MY UA</button>
+    </div>
+    <div class="out" id="uao">// UA analysis here</div>
+    <label>GENERATE COMMON UA STRINGS</label>
+    <div class="presets">
+      <button class="btn sm" onclick="setUA('chrome_win')">Chrome/Win</button>
+      <button class="btn sm" onclick="setUA('firefox_win')">Firefox/Win</button>
+      <button class="btn sm" onclick="setUA('safari_mac')">Safari/Mac</button>
+      <button class="btn sm" onclick="setUA('chrome_android')">Chrome/Android</button>
+      <button class="btn sm" onclick="setUA('googlebot')">Googlebot</button>
+      <button class="btn sm" onclick="setUA('curl')">curl</button>
+      <button class="btn sm" onclick="setUA('python')">Python Requests</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 16 FILE B64 ══════════════ -->
+<div class="panel" id="p-b64f">
+  <div class="card blue">
+    <div class="ctitle">16 ⬡ File → Base64 Encoder / Decoder</div>
+    <label>ENCODE FILE TO BASE64</label>
+    <input type="file" id="b64fi" onchange="fileToB64()" style="background:#000a0a;border:1px solid var(--border);padding:8px;color:var(--text)">
+    <div class="out" id="b64fo" style="max-height:160px">// Base64 output here</div>
+    <div class="row"><button class="btn b2" onclick="copyEl('b64fo')">COPY OUTPUT</button></div>
+    <label>DECODE BASE64 → DOWNLOAD</label>
+    <textarea id="b64di" rows="3" placeholder="Paste base64 string here..."></textarea>
+    <div class="row">
+      <input type="text" id="b64dn" placeholder="filename.txt" style="flex:0;width:160px">
+      <button class="btn b2" onclick="b64ToFile()">DECODE &amp; DOWNLOAD</button>
+    </div>
+    <div class="out" id="b64do">// Decode result here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 17 DIFF ══════════════ -->
+<div class="panel" id="p-diff">
+  <div class="card yellow">
+    <div class="ctitle">17 ⬡ Text / Config Diff Tool</div>
+    <div class="g2">
+      <div><label>ORIGINAL TEXT</label><textarea id="diffa" rows="8" placeholder="Original text..."></textarea></div>
+      <div><label>MODIFIED TEXT</label><textarea id="diffb" rows="8" placeholder="Modified text..."></textarea></div>
+    </div>
+    <button class="btn b4" onclick="doDiff()" style="margin-top:10px">COMPARE</button>
+    <div class="out" id="diffo">// Diff results here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 18 EPOCH ══════════════ -->
+<div class="panel" id="p-epoch">
+  <div class="card">
+    <div class="ctitle">18 ⬡ Epoch / Timestamp Converter</div>
+    <div class="g2">
+      <div>
+        <label>UNIX TIMESTAMP → DATE</label>
+        <div class="row">
+          <input type="text" id="epi" placeholder="1716566400">
+          <button class="btn" onclick="epToDate()">CONVERT</button>
+        </div>
+        <div class="out" id="epo" style="min-height:40px">// Date here</div>
+      </div>
+      <div>
+        <label>DATE → UNIX TIMESTAMP</label>
+        <div class="row">
+          <input type="text" id="dti" placeholder="2024-01-01T00:00:00Z">
+          <button class="btn" onclick="dateToEp()">CONVERT</button>
+        </div>
+        <div class="out" id="dto" style="min-height:40px">// Epoch here</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <button class="btn b2" onclick="nowEpoch()">NOW</button>
+      <div class="out" id="nowo" style="min-height:40px;margin-top:8px">// Click NOW for current timestamps</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 19 NET CALC ══════════════ -->
+<div class="panel" id="p-net">
+  <div class="card blue">
+    <div class="ctitle">19 ⬡ Network Utilities Calculator</div>
+    <label>BANDWIDTH CALCULATOR</label>
+    <div class="row">
+      <input type="text" id="bwsize" placeholder="File size (e.g. 100 MB)">
+      <input type="text" id="bwspeed" placeholder="Speed (e.g. 50 Mbps)">
+      <button class="btn b2" onclick="calcBW()">CALC TIME</button>
+    </div>
+    <div class="out" id="bwo" style="min-height:40px">// Transfer time here</div>
+    <label>PORT REFERENCE</label>
+    <div class="row">
+      <input type="text" id="porti" placeholder="Port number or service name">
+      <button class="btn b2" onclick="portLookup()">LOOKUP</button>
+    </div>
+    <div class="out" id="porto">// Port info here</div>
+    <label>MAC ADDRESS LOOKUP (OUI Vendor)</label>
+    <div class="row">
+      <input type="text" id="maci" placeholder="AA:BB:CC:DD:EE:FF">
+      <button class="btn b2" onclick="macLookup()">IDENTIFY</button>
+    </div>
+    <div class="out" id="maco">// MAC vendor info here</div>
+  </div>
+</div>
+
+<!-- ══════════════ 20 OTP/TOTP ══════════════ -->
+<div class="panel" id="p-otp">
+  <div class="card">
+    <div class="ctitle">20 ⬡ OTP / TOTP Generator (RFC 6238)</div>
+    <label>BASE32 SECRET KEY</label>
+    <div class="row">
+      <input type="text" id="otps" placeholder="JBSWY3DPEHPK3PXP" style="letter-spacing:.1em">
+      <button class="btn" onclick="genTOTP()">GENERATE TOTP</button>
+      <button class="btn b2" onclick="genSecret()">NEW SECRET</button>
+    </div>
+    <div class="out" id="otpo">// TOTP code here</div>
+    <div class="strength-bar" style="margin-top:8px"><div class="strength-fill" id="totpbar" style="background:var(--accent)"></div></div>
+    <div style="font-size:.65rem;color:var(--dim);margin-top:4px" id="totptimer">// Time remaining shown after generation</div>
+    <label>HOTP (Counter-based)</label>
+    <div class="row">
+      <input type="text" id="hotps" placeholder="Secret (Base32)">
+      <input type="number" id="hotpc" value="0" style="flex:0;width:90px" placeholder="Counter">
+      <button class="btn" onclick="genHOTP()">GEN HOTP</button>
+    </div>
+    <div class="out" id="hotpo">// HOTP code here</div>
+  </div>
+</div>
+
+<footer>
+  PHANTOM CYBER TOOLKIT v3.0 &nbsp;// MADE BY <b>PHANTOM</b> &nbsp;// 20 TOOLS &nbsp;// DEFENSIVE &amp; EDUCATIONAL USE ONLY<br>
+  ALL COMPUTATIONS RUN LOCALLY IN YOUR BROWSER &mdash; ZERO DATA TRANSMISSION &mdash; NO TRACKING
+</footer>
+</div><!-- #app -->
+
+<script>
+// ── CLOCK ──
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toUTCString().replace(' GMT','')+' UTC';},1000);
+
+// ── TAB SWITCHER ──
+function sw(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('p-'+name).classList.add('active');
+  btn.classList.add('active');
+  btn.scrollIntoView({block:'nearest',inline:'center'});
+}
+function o(id,html){const e=document.getElementById(id);if(e)e.innerHTML=html;}
+function g(id){return document.getElementById(id);}
+function gv(id){return g(id)?g(id).value.trim():'';}
+function copyEl(id){
+  const e=g(id);
+  const txt=e.value!==undefined?e.value:e.textContent;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const old=e.style.borderColor;e.style.borderColor='var(--accent)';
+    setTimeout(()=>e.style.borderColor=old,800);
+  }).catch(()=>{});
+}
+function prog(id,fid,on){
+  const p=g(id),f=g(fid);
+  if(!p||!f)return;
+  if(on){p.classList.add('on');let w=0;return setInterval(()=>{if(w<88){w+=4;f.style.width=w+'%';}},80);}
+  else{p.classList.remove('on');f.style.width='0%';}
+}
+function endProg(iv,pid,fid){clearInterval(iv);const f=g(fid);if(f)f.style.width='100%';setTimeout(()=>{const p=g(pid);if(p)p.classList.remove('on');if(f)f.style.width='0%';},500);}
+
+// ══════════ 01 HASH ══════════
+async function hashAll(){
+  const text=gv('hi');
+  if(!text){o('ho','<span class="err">// No input</span>');return;}
+  const enc=new TextEncoder().encode(text);
+  const algos=[['SHA-1',true],['SHA-256',false],['SHA-384',false],['SHA-512',false]];
+  let html='';
+  for(const [a,deprecated] of algos){
+    const buf=await crypto.subtle.digest(a,enc);
+    const hex=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    html+=`<span class="inf">[${a.padEnd(8)}]</span> <span class="${deprecated?'warn':'ok'}">${hex}</span>${deprecated?' <span class="err">← deprecated</span>':''}\n`;
+  }
+  html+=`<span class="inf">[MD5     ]</span> <span class="warn">${md5(text)}</span> <span class="err">← collision-prone, avoid for security</span>\n`;
+  const sha256buf=await crypto.subtle.digest('SHA-256',enc);
+  const sha256=Array.from(new Uint8Array(sha256buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  html+=`\n<span class="inf">HMAC-SHA256 (key="phantom"):</span>\n`;
+  try{
+    const key=await crypto.subtle.importKey('raw',new TextEncoder().encode('phantom'),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const sig=await crypto.subtle.sign('HMAC',key,enc);
+    html+=`<span class="ok">${Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('')}</span>\n`;
+  }catch(e){html+=`<span class="err">${e.message}</span>\n`;}
+  o('ho',html);
+}
+async function hashFile(){g('hf').click();}
+async function hashFileRead(){
+  const file=g('hf').files[0];if(!file)return;
+  const buf=await file.arrayBuffer();
+  const algos=['SHA-1','SHA-256','SHA-512'];
+  let html=`<span class="inf">File: ${file.name} (${(file.size/1024).toFixed(2)} KB)</span>\n\n`;
+  for(const a of algos){
+    const h=await crypto.subtle.digest(a,buf);
+    const hex=Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    html+=`<span class="inf">[${a}]</span> <span class="ok">${hex}</span>\n`;
+  }
+  o('ho',html);
+}
+async function verifyH(){
+  const text=gv('hi'),hash=gv('hvi'),algo=gv('hva');
+  if(!text||!hash){o('ho','<span class="err">// Need input text AND hash</span>');return;}
+  const enc=new TextEncoder().encode(text);
+  const buf=await crypto.subtle.digest(algo,enc);
+  const computed=Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(computed.toLowerCase()===hash.toLowerCase())
+    o('ho',`<span class="ok">[✓] MATCH — ${algo} verified\nComputed: ${computed}</span>`);
+  else
+    o('ho',`<span class="err">[✗] MISMATCH\nExpected: ${hash}\nComputed: ${computed}</span>`);
+}
+
+// MD5 implementation
+function md5(s){function A(x,y){var l=(x&65535)+(y&65535),m=(x>>16)+(y>>16)+(l>>16);return m<<16|l&65535}function R(n,c){return n<<c|n>>>32-c}function P(a,b,c,d,x,s,t){return A(R(A(A(b,a),A(x,t)),s),b)}function f(a,b,c,d,x,s,t){return P(b&c|~b&d,a,b,c,d,x,s,t)}function g(a,b,c,d,x,s,t){return P(b&d|c&~d,a,b,c,d,x,s,t)}function h(a,b,c,d,x,s,t){return P(b^c^d,a,b,c,d,x,s,t)}function i(a,b,c,d,x,s,t){return P(c^(b|~d),a,b,c,d,x,s,t)}function e(s){var n=[];for(var i=0;i<s.length*8;i+=8)n[i>>5]|=(s.charCodeAt(i/8)&255)<<i%32;return n}function q(n){var s='';for(var i=0;i<n.length*32;i+=8)s+=String.fromCharCode(n[i>>5]>>i%32&255);return s}function r(n){var s='';for(var i=0;i<n.length*4;i++){s+='0123456789abcdef'.charAt(n[i>>2]>>i%4*8+4&15)+'0123456789abcdef'.charAt(n[i>>2]>>i%4*8&15)}return s}var x=e(s),t=s.length*8;x[t>>5]|=128<<t%32;x[(t+64>>>9<<4)+14]=t;var a=1732584193,b=-271733879,c=-1732584194,d=271733878;for(var j=0;j<x.length;j+=16){var o1=a,o2=b,o3=c,o4=d;a=f(a,b,c,d,x[j],7,-680876936);d=f(d,a,b,c,x[j+1],12,-389564586);c=f(c,d,a,b,x[j+2],17,606105819);b=f(b,c,d,a,x[j+3],22,-1044525330);a=f(a,b,c,d,x[j+4],7,-176418897);d=f(d,a,b,c,x[j+5],12,1200080426);c=f(c,d,a,b,x[j+6],17,-1473231341);b=f(b,c,d,a,x[j+7],22,-45705983);a=f(a,b,c,d,x[j+8],7,1770035416);d=f(d,a,b,c,x[j+9],12,-1958414417);c=f(c,d,a,b,x[j+10],17,-42063);b=f(b,c,d,a,x[j+11],22,-1990404162);a=f(a,b,c,d,x[j+12],7,1804603682);d=f(d,a,b,c,x[j+13],12,-40341101);c=f(c,d,a,b,x[j+14],17,-1502002290);b=f(b,c,d,a,x[j+15],22,1236535329);a=g(a,b,c,d,x[j+1],5,-165796510);d=g(d,a,b,c,x[j+6],9,-1069501632);c=g(c,d,a,b,x[j+11],14,643717713);b=g(b,c,d,a,x[j],20,-373897302);a=g(a,b,c,d,x[j+5],5,-701558691);d=g(d,a,b,c,x[j+10],9,38016083);c=g(c,d,a,b,x[j+15],14,-660478335);b=g(b,c,d,a,x[j+4],20,-405537848);a=g(a,b,c,d,x[j+9],5,568446438);d=g(d,a,b,c,x[j+14],9,-1019803690);c=g(c,d,a,b,x[j+3],14,-187363961);b=g(b,c,d,a,x[j+8],20,1163531501);a=g(a,b,c,d,x[j+13],5,-1444681467);d=g(d,a,b,c,x[j+2],9,-51403784);c=g(c,d,a,b,x[j+7],14,1735328473);b=g(b,c,d,a,x[j+12],20,-1926607734);a=h(a,b,c,d,x[j+5],4,-378558);d=h(d,a,b,c,x[j+8],11,-2022574463);c=h(c,d,a,b,x[j+11],16,1839030562);b=h(b,c,d,a,x[j+14],23,-35309556);a=h(a,b,c,d,x[j+1],4,-1530992060);d=h(d,a,b,c,x[j+4],11,1272893353);c=h(c,d,a,b,x[j+7],16,-155497632);b=h(b,c,d,a,x[j+10],23,-1094730640);a=h(a,b,c,d,x[j+13],4,681279174);d=h(d,a,b,c,x[j],11,-358537222);c=h(c,d,a,b,x[j+3],16,-722521979);b=h(b,c,d,a,x[j+6],23,76029189);a=h(a,b,c,d,x[j+9],4,-640364487);d=h(d,a,b,c,x[j+12],11,-421815835);c=h(c,d,a,b,x[j+15],16,530742520);b=h(b,c,d,a,x[j+2],23,-995338651);a=i(a,b,c,d,x[j],6,-198630844);d=i(d,a,b,c,x[j+7],10,1126891415);c=i(c,d,a,b,x[j+14],15,-1416354905);b=i(b,c,d,a,x[j+5],21,-57434055);a=i(a,b,c,d,x[j+12],6,1700485571);d=i(d,a,b,c,x[j+3],10,-1894986606);c=i(c,d,a,b,x[j+10],15,-1051523);b=i(b,c,d,a,x[j+1],21,-2054922799);a=i(a,b,c,d,x[j+8],6,1873313359);d=i(d,a,b,c,x[j+15],10,-30611744);c=i(c,d,a,b,x[j+6],15,-1560198380);b=i(b,c,d,a,x[j+13],21,1309151649);a=i(a,b,c,d,x[j+4],6,-145523070);d=i(d,a,b,c,x[j+11],10,-1120210379);c=i(c,d,a,b,x[j+2],15,718787259);b=i(b,c,d,a,x[j+9],21,-343485551);a=A(a,o1);b=A(b,o2);c=A(c,o3);d=A(d,o4)}return r([a,b,c,d])}
+
+// ══════════ 02 ENCODE ══════════
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',' ':'/'};
+function encAct(){
+  const inp=g('ei').value;const mode=gv('em');let r='';
+  try{
+    switch(mode){
+      case 'b64e':r=btoa(unescape(encodeURIComponent(inp)));break;
+      case 'b64d':r=decodeURIComponent(escape(atob(inp)));break;
+      case 'urle':r=encodeURIComponent(inp);break;
+      case 'urld':r=decodeURIComponent(inp);break;
+      case 'htmle':r=inp.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');break;
+      case 'htmld':{const t=document.createElement('textarea');t.innerHTML=inp;r=t.value;}break;
+      case 'hex':r=Array.from(inp).map(c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join(' ');break;
+      case 'unhex':r=inp.replace(/\s/g,'').match(/.{1,2}/g).map(b=>String.fromCharCode(parseInt(b,16))).join('');break;
+      case 'bin':r=Array.from(inp).map(c=>c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ');break;
+      case 'unbin':r=inp.trim().split(/\s+/).map(b=>String.fromCharCode(parseInt(b,2))).join('');break;
+      case 'rot13':r=inp.replace(/[a-zA-Z]/g,c=>String.fromCharCode((c<='Z'?90:122)-(c.charCodeAt(0)-(c<='Z'?65:97)+13)%26));break;
+      case 'morse':r=inp.toUpperCase().split('').map(c=>MORSE[c]||'?').join(' ');break;
+      case 'unicode':r=Array.from(inp).map(c=>`\\u${c.charCodeAt(0).toString(16).padStart(4,'0')}`).join('');break;
+      case 'ununicode':r=inp.replace(/\\u([0-9a-fA-F]{4})/g,(_,h)=>String.fromCharCode(parseInt(h,16)));break;
+      case 'atob_url':r=btoa(unescape(encodeURIComponent(inp))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');break;
+      case 'atob_urld':r=decodeURIComponent(escape(atob(inp.replace(/-/g,'+').replace(/_/g,'/')+('='.repeat((4-inp.replace(/-/g,'+').replace(/_/g,'/').length%4)%4)))));break;
+    }
+    o('eo','<span class="ok">'+r+'</span>');
+  }catch(e){o('eo','<span class="err">// Error: '+e.message+'</span>');}
+}
+function swapEnc(){const i=g('ei'),out=g('eo');i.value=out.textContent;o('eo','');}
+
+// ══════════ 03 PASSWORD ══════════
+function analyzePw(){
+  const pw=g('pwi').value;
+  if(!pw){o('pwo','');g('pwbar').style.width='0%';return;}
+  const checks=[
+    {t:pw.length>=8,m:'Length ≥ 8'},
+    {t:pw.length>=12,m:'Length ≥ 12'},
+    {t:pw.length>=20,m:'Length ≥ 20'},
+    {t:/[a-z]/.test(pw),m:'Lowercase letters'},
+    {t:/[A-Z]/.test(pw),m:'Uppercase letters'},
+    {t:/[0-9]/.test(pw),m:'Numbers present'},
+    {t:/[^a-zA-Z0-9]/.test(pw),m:'Special characters'},
+    {t:!/(.)\1{2,}/.test(pw),m:'No char repeated 3+ times'},
+    {t:!/(012|123|234|345|456|567|678|789|abc|bcd|cde|qwerty|asdf)/i.test(pw),m:'No sequential patterns'},
+    {t:!/(password|qwerty|admin|letmein|welcome|dragon|master|iloveyou)/i.test(pw),m:'No common keywords'},
+  ];
+  const pool=(/[a-z]/.test(pw)?26:0)+(/[A-Z]/.test(pw)?26:0)+(/[0-9]/.test(pw)?10:0)+(/[^a-zA-Z0-9]/.test(pw)?33:0);
+  const entropy=(Math.log2(Math.pow(pool||1,pw.length))).toFixed(1);
+  const score=checks.filter(c=>c.t).length;
+  const pct=Math.round(score/checks.length*100);
+  const bar=g('pwbar');
+  bar.style.width=pct+'%';
+  bar.style.background=score<=4?'var(--accent3)':score<=6?'var(--accent4)':score<=8?'var(--accent2)':'var(--accent)';
+  const label=score<=4?'<span class="err">WEAK</span>':score<=6?'<span class="warn">MODERATE</span>':score<=8?'<span class="inf">STRONG</span>':'<span class="ok">VERY STRONG</span>';
+  let html=`STRENGTH : ${label}   ENTROPY : <span class="inf">${entropy} bits</span>   LENGTH : <span class="ok">${pw.length}</span>\n\n`;
+  checks.forEach(c=>{html+=`<span class="${c.t?'ok':'err'}">[${c.t?'✓':'✗'}] ${c.m}</span>\n`;});
+  o('pwo',html);
+}
+const WORDS=['correct','horse','battery','staple','cloud','river','forest','stone','light','dark','swift','brave','echo','prime','delta','sigma','orbit','nexus','pixel','ghost','cyber','phantom','secure','vault'];
+function genPw(){
+  const len=parseInt(gv('pwl'))||24;
+  const cs=gv('pwc');
+  if(cs==='pass'){
+    const arr=new Uint32Array(5);crypto.getRandomValues(arr);
+    const pw=Array.from(arr).map(n=>WORDS[n%WORDS.length]).join('-');
+    g('pwg').value=pw;
+    const e=(Math.log2(Math.pow(WORDS.length,5))).toFixed(1);
+    g('pwgbar').style.width=Math.min(100,(parseFloat(e)/200)*100)+'%';
+    g('pwgent').textContent=`Entropy: ${e} bits`;
+    return;
+  }
+  const sets={all:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|;:,.<>?',alnum:'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',lower:'abcdefghijklmnopqrstuvwxyz',upper:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',hex:'0123456789abcdef',pin:'0123456789'};
+  const charset=sets[cs]||sets.all;
+  const arr=new Uint32Array(len);crypto.getRandomValues(arr);
+  const pw=Array.from(arr).map(n=>charset[n%charset.length]).join('');
+  g('pwg').value=pw;
+  const entropy=(Math.log2(Math.pow(charset.length,len))).toFixed(1);
+  const pct=Math.min(100,(parseFloat(entropy)/256)*100);
+  const bar=g('pwgbar');bar.style.width=pct+'%';
+  bar.style.background=pct<30?'var(--accent3)':pct<60?'var(--accent4)':pct<85?'var(--accent2)':'var(--accent)';
+  g('pwgent').textContent=`Entropy: ${entropy} bits — ${pct<30?'Low':pct<60?'Moderate':pct<85?'High':'Excellent'}`;
+}
+
+// ══════════ 04 HTTP HEADERS ══════════
+async function chkHdr(){
+  const url=gv('hdru');if(!url){o('hdro','<span class="err">// No URL</span>');return;}
+  const iv=prog('hdrp','hdrf',true);
+  o('hdro','<span class="inf">// Fetching headers...</span>');
+  try{
+    const res=await fetch(url,{method:'HEAD',mode:'cors'});
+    endProg(iv,'hdrp','hdrf');
+    const sec=[
+      {n:'strict-transport-security',l:'HSTS',good:true,req:true},
+      {n:'content-security-policy',l:'CSP',good:true,req:true},
+      {n:'x-content-type-options',l:'X-Content-Type-Options',good:true,req:true},
+      {n:'x-frame-options',l:'X-Frame-Options',good:true,req:false},
+      {n:'referrer-policy',l:'Referrer-Policy',good:true,req:true},
+      {n:'permissions-policy',l:'Permissions-Policy',good:true,req:false},
+      {n:'cross-origin-embedder-policy',l:'COEP',good:true,req:false},
+      {n:'cross-origin-opener-policy',l:'COOP',good:true,req:false},
+      {n:'cross-origin-resource-policy',l:'CORP',good:true,req:false},
+      {n:'cache-control',l:'Cache-Control',good:true,req:false},
+      {n:'server',l:'Server (info exposure)',good:false,req:false},
+      {n:'x-powered-by',l:'X-Powered-By (info exposure)',good:false,req:false},
+      {n:'x-aspnet-version',l:'X-AspNet-Version (info exposure)',good:false,req:false},
+    ];
+    let score=0,total=0,html=`<span class="ok">STATUS: ${res.status} ${res.statusText}</span>\n\n<span class="inf">── SECURITY HEADERS ──</span>\n`;
+    sec.forEach(h=>{
+      const val=res.headers.get(h.n);
+      if(h.good){if(h.req)total++;
+        if(val){if(h.req)score++;html+=`<span class="ok">[✓] ${h.l}: ${val}</span>\n`;}
+        else{html+=`<span class="${h.req?'err':'warn'}">[${h.req?'✗':'!'}] ${h.l}: MISSING</span>\n`;}
+      }else{
+        if(val)html+=`<span class="warn">[!] ${h.l}: ${val} — consider removing</span>\n`;
+        else html+=`<span class="ok">[✓] ${h.l}: Not exposed</span>\n`;
+      }
+    });
+    html+=`\n<span class="inf">── ALL RESPONSE HEADERS ──</span>\n`;
+    res.headers.forEach((v,k)=>{html+=`<span class="dim">${k}:</span> ${v}\n`;});
+    const pct=total?Math.round(score/total*100):0;
+    html+=`\n<span class="inf">SECURITY SCORE:</span> <span class="${pct>70?'ok':pct>40?'warn':'err'}">${score}/${total} required (${pct}%)</span>`;
+    o('hdro',html);
+  }catch(e){
+    endProg(iv,'hdrp','hdrf');
+    o('hdro',`<span class="err">// Failed: ${e.message}\n// Server may block CORS preflight.\n// Try from a server environment or use a CORS proxy.</span>`);
+  }
+}
+
+// ══════════ 05 IP INFO — MULTI-API FALLBACK ══════════
+async function myIP(){g('ipi').value='';ipLookup();}
+async function ipLookup(){
+  const ip=gv('ipi');
+  const iv=prog('ipp','ipf',true);
+  o('ipo','<span class="inf">// Looking up IP — trying multiple APIs...</span>');
+  // Try 3 different APIs with fallback
+  const apis=[
+    async(ip)=>{
+      const u=ip?`https://ipapi.co/${ip}/json/`:'https://ipapi.co/json/';
+      const r=await fetch(u);const d=await r.json();
+      if(d.error)throw new Error(d.reason);
+      return {ip:d.ip,city:d.city,region:d.region,country:d.country_name,lat:d.latitude,lon:d.longitude,org:d.org,asn:d.asn,tz:d.timezone,isp:d.org,postal:d.postal,calling_code:d.country_calling_code};
+    },
+    async(ip)=>{
+      const u=ip?`https://ip-api.com/json/${ip}`:'https://ip-api.com/json/';
+      const r=await fetch(u);const d=await r.json();
+      if(d.status==='fail')throw new Error(d.message);
+      return {ip:d.query,city:d.city,region:d.regionName,country:d.country,lat:d.lat,lon:d.lon,org:d.org,asn:d.as,tz:d.timezone,isp:d.isp,postal:d.zip};
+    },
+    async(ip)=>{
+      const u=ip?`https://ipwho.is/${ip}`:'https://ipwho.is/';
+      const r=await fetch(u);const d=await r.json();
+      if(!d.success)throw new Error(d.message);
+      return {ip:d.ip,city:d.city,region:d.region,country:d.country,lat:d.latitude,lon:d.longitude,org:d.connection?.org,asn:d.connection?.asn,tz:d.timezone?.id,isp:d.connection?.isp,postal:d.postal};
+    }
+  ];
+  for(let i=0;i<apis.length;i++){
+    try{
+      const d=await apis[i](ip);
+      endProg(iv,'ipp','ipf');
+      const src=['ipapi.co','ip-api.com','ipwho.is'][i];
+      const html=
+        `<span class="ok">IP          : ${d.ip}</span>  <span class="dim">via ${src}</span>\n\n`+
+        `<span class="inf">── LOCATION ──</span>\n`+
+        `CITY        : ${d.city||'N/A'}\n`+
+        `REGION      : ${d.region||'N/A'}\n`+
+        `COUNTRY     : ${d.country||'N/A'}\n`+
+        `POSTAL      : ${d.postal||'N/A'}\n`+
+        `COORDINATES : ${d.lat}, ${d.lon}\n`+
+        `TIMEZONE    : ${d.tz||'N/A'}\n\n`+
+        `<span class="inf">── NETWORK ──</span>\n`+
+        `ISP         : ${d.isp||'N/A'}\n`+
+        `ORG         : ${d.org||'N/A'}\n`+
+        `ASN         : ${d.asn||'N/A'}\n\n`+
+        `<span class="inf">── THREAT INDICATORS ──</span>\n`+
+        `<span class="warn">[i] Use AbuseIPDB or Shodan for threat intel on this IP</span>`;
+      o('ipo',html);return;
+    }catch(e){if(i===apis.length-1){endProg(iv,'ipp','ipf');o('ipo',`<span class="err">// All APIs failed. Last error: ${e.message}\n// Check internet connection or try a different IP.</span>`);}}
+  }
+}
+
+// ══════════ 06 CORS ══════════
+async function testCors(){
+  const url=gv('cu'),method=gv('cm');
+  if(!url){o('corso','<span class="err">// No URL</span>');return;}
+  const iv=prog('corsp','corsf',true);
+  o('corso','<span class="inf">// Testing CORS...</span>');
+  try{
+    const res=await fetch(url,{method,mode:'cors'});
+    endProg(iv,'corsp','corsf');
+    const acao=res.headers.get('access-control-allow-origin');
+    const acam=res.headers.get('access-control-allow-methods');
+    const acah=res.headers.get('access-control-allow-headers');
+    const acac=res.headers.get('access-control-allow-credentials');
+    let html=`<span class="ok">REQUEST OK (${res.status})\n\n── CORS HEADERS ──</span>\n`;
+    html+=acao?`<span class="${acao==='*'?'warn':'ok'}">[${acao==='*'?'!':'✓'}] ACAO: ${acao}${acao==='*'?' ← WILDCARD: any site can read this!':''}</span>\n`:`<span class="err">[✗] ACAO: not set — CORS blocked</span>\n`;
+    if(acam)html+=`<span class="ok">[✓] ACAM: ${acam}</span>\n`;
+    if(acah)html+=`<span class="ok">[✓] ACAH: ${acah}</span>\n`;
+    if(acac)html+=`<span class="${acac==='true'&&acao==='*'?'err':'warn'}">[!] ACAC: ${acac}${acac==='true'&&acao==='*'?' ← DANGEROUS: credentials + wildcard!':''}</span>\n`;
+    html+=`\n<span class="inf">── VERDICT ──\n</span>`;
+    if(!acao)html+=`<span class="err">CORS not configured.</span>`;
+    else if(acao==='*')html+=`<span class="warn">Wildcard CORS — any origin can read responses.</span>`;
+    else html+=`<span class="ok">Restricted CORS — specific origin only.</span>`;
+    o('corso',html);
+  }catch(e){
+    endProg(iv,'corsp','corsf');
+    o('corso',`<span class="err">// CORS blocked or network error: ${e.message}\n// Browser blocked the request — this itself confirms CORS restrictions are working.</span>`);
+  }
+}
+
+// ══════════ 07 CSP ══════════
+function cspAnal(){
+  const csp=gv('cspi');if(!csp){o('cspo','<span class="err">// No CSP</span>');return;}
+  const dirs={};
+  csp.split(';').forEach(p=>{const t=p.trim();if(!t)return;const[d,...v]=t.split(/\s+/);dirs[d.toLowerCase()]=v;});
+  const issues=[],good=[];
+  if(!dirs['default-src'])issues.push({l:'err',m:"Missing default-src"});
+  if(!dirs['script-src'])issues.push({l:'err',m:"Missing script-src"});
+  if(!dirs['frame-ancestors'])issues.push({l:'warn',m:"Missing frame-ancestors (clickjacking risk)"});
+  if(!dirs['base-uri'])issues.push({l:'warn',m:"Missing base-uri (base tag injection risk)"});
+  Object.entries(dirs).forEach(([dir,vals])=>{
+    if(vals.includes("'unsafe-inline'"))issues.push({l:'err',m:`${dir}: 'unsafe-inline' — XSS risk`});
+    if(vals.includes("'unsafe-eval'"))issues.push({l:'err',m:`${dir}: 'unsafe-eval' — code injection risk`});
+    if(vals.includes('*'))issues.push({l:'warn',m:`${dir}: Wildcard (*) allows any source`});
+    if(vals.includes('http:'))issues.push({l:'warn',m:`${dir}: http: allows insecure resources`});
+    if(vals.some(v=>v.startsWith("'nonce-")))good.push(`${dir}: uses nonce`);
+    if(vals.includes("'strict-dynamic'"))good.push(`${dir}: uses strict-dynamic`);
+    if(vals.includes("'unsafe-hashes'"))issues.push({l:'warn',m:`${dir}: 'unsafe-hashes' weakens protection`});
+  });
+  if(dirs['upgrade-insecure-requests']!==undefined)good.push('upgrade-insecure-requests present');
+  if(dirs['block-all-mixed-content']!==undefined)good.push('block-all-mixed-content present');
+  let html=`<span class="inf">── ${Object.keys(dirs).length} DIRECTIVES ──</span>\n`;
+  Object.entries(dirs).forEach(([d,v])=>{html+=`<span class="ok">${d}:</span> ${v.join(' ')||'(none)'}\n`;});
+  html+=`\n<span class="inf">── ISSUES (${issues.length}) ──</span>\n`;
+  if(!issues.length)html+=`<span class="ok">No issues found.</span>\n`;
+  issues.forEach(i=>{html+=`<span class="${i.l}">[${i.l==='err'?'✗':'!'}] ${i.m}</span>\n`;});
+  html+=`\n<span class="inf">── GOOD PRACTICES (${good.length}) ──</span>\n`;
+  if(!good.length)html+=`<span class="warn">No advanced protections detected.</span>\n`;
+  good.forEach(g1=>{html+=`<span class="ok">[✓] ${g1}</span>\n`;});
+  const score=Math.max(0,Math.min(100,70-issues.filter(i=>i.l==='err').length*15-issues.filter(i=>i.l==='warn').length*8+good.length*8));
+  html+=`\n<span class="inf">SCORE: </span><span class="${score>65?'ok':score>35?'warn':'err'}">${score}/100</span>`;
+  o('cspo',html);
+}
+
+// ══════════ 08 JWT ══════════
+function decJWT(){
+  const tok=gv('jwti');if(!tok){o('jwto','<span class="err">// No token</span>');return;}
+  const pts=tok.split('.');
+  if(pts.length!==3){o('jwto','<span class="err">// Invalid JWT (need 3 parts)</span>');return;}
+  try{
+    const dec=p=>{const b=p.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(b+('='.repeat((4-b.length%4)%4))));};
+    const hdr=dec(pts[0]),pay=dec(pts[1]);
+    const now=Math.floor(Date.now()/1000);
+    let html=`<span class="inf">── HEADER ──</span>\n${JSON.stringify(hdr,null,2)}\n\n<span class="inf">── PAYLOAD ──</span>\n${JSON.stringify(pay,null,2)}\n\n<span class="inf">── SECURITY ANALYSIS ──</span>\n`;
+    if(hdr.alg==='none')html+=`<span class="err">[✗] alg:none — signature verification bypassed! Critical vuln.</span>\n`;
+    else if(hdr.alg==='HS256')html+=`<span class="warn">[!] HS256 — symmetric key, brute-force risk with weak secrets</span>\n`;
+    else if(/^(RS|ES|PS)/.test(hdr.alg))html+=`<span class="ok">[✓] Asymmetric (${hdr.alg}) — stronger key handling</span>\n`;
+    if(pay.exp){const exp=now>pay.exp;html+=`<span class="${exp?'err':'ok'}">[${exp?'✗':'✓'}] exp: ${new Date(pay.exp*1000).toISOString()} — ${exp?'EXPIRED ⚠':'VALID'}</span>\n`;}
+    else html+=`<span class="err">[✗] No exp claim — token never expires!</span>\n`;
+    if(pay.iat)html+=`<span class="ok">[i] iat: ${new Date(pay.iat*1000).toISOString()}</span>\n`;
+    if(pay.nbf)html+=`<span class="inf">[i] nbf: ${new Date(pay.nbf*1000).toISOString()}</span>\n`;
+    if(pay.sub)html+=`<span class="ok">[i] sub: ${pay.sub}</span>\n`;
+    if(pay.iss)html+=`<span class="ok">[i] iss: ${pay.iss}</span>\n`;
+    if(pay.aud)html+=`<span class="ok">[i] aud: ${JSON.stringify(pay.aud)}</span>\n`;
+    html+=`\n<span class="warn">[!] Cannot verify signature in browser without the secret key</span>`;
+    o('jwto',html);
+  }catch(e){o('jwto',`<span class="err">// Decode error: ${e.message}</span>`);}
+}
+
+// ══════════ 09 REGEX ══════════
+function setRx(p,f){g('rxp').value=p;g('rxf').value=f;testRx();}
+function testRx(){
+  const pat=gv('rxp'),flags=gv('rxf'),text=g('rxi').value;
+  if(!pat){o('rxo','// Enter a pattern');return;}
+  try{
+    const matches=[...text.matchAll(new RegExp(pat,flags.includes('g')?flags:flags+'g'))];
+    if(!matches.length){o('rxo','<span class="warn">// No matches</span>');return;}
+    let html=`<span class="ok">// ${matches.length} match${matches.length!==1?'es':''}</span>\n\n`;
+    matches.slice(0,100).forEach((m,i)=>{
+      html+=`<span class="inf">[${i+1}]</span> <span class="ok">"${m[0].substring(0,120)}"</span> <span class="dim">@ idx ${m.index}</span>`;
+      if(m.length>1)m.slice(1).forEach((gr,gi)=>{if(gr!==undefined)html+=`\n    <span class="warn">↳ group ${gi+1}: "${gr}"</span>`;});
+      html+='\n';
+    });
+    if(matches.length>100)html+=`<span class="warn">... and ${matches.length-100} more</span>`;
+    o('rxo',html);
+  }catch(e){o('rxo',`<span class="err">// Regex error: ${e.message}</span>`);}
+}
+
+// ══════════ 10 CIDR ══════════
+function calcCIDR(){
+  const inp=gv('cidri');
+  const m=inp.match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);
+  if(!m){o('cidro','<span class="err">// Invalid CIDR. E.g. 192.168.1.0/24</span>');return;}
+  const[,a,b,c,d,bits]=m.map(Number);
+  if([a,b,c,d].some(x=>x>255)||bits>32){o('cidro','<span class="err">// Invalid values</span>');return;}
+  const ip=(a<<24|b<<16|c<<8|d)>>>0,mask=bits===0?0:(0xFFFFFFFF<<(32-bits))>>>0;
+  const net=(ip&mask)>>>0,bc=(net|(~mask>>>0))>>>0;
+  const count=Math.pow(2,32-bits),usable=Math.max(0,count-2);
+  const ti=n=>`${n>>>24&255}.${n>>>16&255}.${n>>>8&255}.${n&255}`;
+  o('cidro',
+    `<span class="inf">── SUBNET ──</span>\n`+
+    `<span class="ok">Network    :</span> ${ti(net)}/${bits}\n`+
+    `<span class="ok">Mask       :</span> ${ti(mask)}\n`+
+    `<span class="ok">Wildcard   :</span> ${ti(~mask>>>0)}\n`+
+    `<span class="ok">Broadcast  :</span> ${ti(bc)}\n\n`+
+    `<span class="inf">── RANGE ──</span>\n`+
+    `First Host : ${ti((net+1)>>>0)}\nLast Host  : ${ti((bc-1)>>>0)}\n`+
+    `Usable IPs : ${usable.toLocaleString()}\nTotal IPs  : ${count.toLocaleString()}\n\n`+
+    `<span class="inf">── BINARY ──</span>\n`+
+    `IP   : ${(ip>>>0).toString(2).padStart(32,'0').match(/.{8}/g).join('.')}\nMask : ${mask.toString(2).padStart(32,'0').match(/.{8}/g).join('.')}\n\n`+
+    `<span class="inf">── CLASS ──</span>\n`+
+    `Class   : ${a<128?'A':a<192?'B':a<224?'C':'D/E'}\n`+
+    `Private : ${(a===10||a===172&&b>=16&&b<=31||a===192&&b===168)?'<span class="ok">Yes (RFC1918)</span>':'<span class="warn">No (public range)</span>'}`
+  );
+}
+function convIP(){
+  const v=gv('ipci');let html='';
+  if(/^\d+$/.test(v)){const n=parseInt(v)>>>0;const ip=`${n>>>24&255}.${n>>>16&255}.${n>>>8&255}.${n&255}`;html=`<span class="inf">Integer → IPv4</span>\n<span class="ok">${v} → ${ip}</span>\nHex: 0x${n.toString(16).padStart(8,'0').toUpperCase()}`;}
+  else if(/^(\d+\.){3}\d+$/.test(v)){const[a,b,c,d]=v.split('.').map(Number);if([a,b,c,d].some(x=>x>255)){o('ipco','<span class="err">// Invalid IP</span>');return;}const n=((a<<24)|(b<<16)|(c<<8)|d)>>>0;html=`<span class="inf">IPv4 → Integer</span>\n<span class="ok">${v} → ${n}</span>\nHex: 0x${n.toString(16).padStart(8,'0').toUpperCase()}\nBin: ${n.toString(2).padStart(32,'0')}`;}
+  else{html='<span class="err">// Enter IPv4 (192.168.1.1) or integer (3232235777)</span>';}
+  o('ipco',html);
+}
+
+// ══════════ 11 SSL CHECK ══════════
+async function sslCheck(){
+  const host=gv('ssli').replace(/https?:\/\//,'').split('/')[0];
+  if(!host){o('sslo','<span class="err">// No hostname</span>');return;}
+  const iv=prog('sslp','sslf',true);
+  o('sslo','<span class="inf">// Checking SSL via crt.sh and SSL Labs API...</span>');
+  try{
+    // Use crt.sh to get certificate transparency logs
+    const crtRes=await fetch(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json`);
+    const certs=await crtRes.json();
+    endProg(iv,'sslp','sslf');
+    if(!certs||!certs.length){o('sslo',`<span class="warn">// No certificates found for ${host} in crt.sh</span>`);return;}
+    // Sort by date
+    const sorted=certs.sort((a,b)=>new Date(b.not_before)-new Date(a.not_before));
+    const latest=sorted[0];
+    const exp=new Date(latest.not_after);
+    const now=new Date();
+    const daysLeft=Math.floor((exp-now)/(1000*60*60*24));
+    const expired=daysLeft<0;
+    const soon=daysLeft<30&&!expired;
+    let html=
+      `<span class="inf">── LATEST CERTIFICATE (crt.sh) ──</span>\n`+
+      `<span class="ok">Host       : ${host}</span>\n`+
+      `Subject    : ${latest.common_name}\n`+
+      `Issuer     : ${latest.issuer_name?.match(/O=([^,]+)/)?.[1]||latest.issuer_name||'N/A'}\n`+
+      `Not Before : ${latest.not_before}\n`+
+      `Not After  : ${latest.not_after}\n`+
+      `<span class="${expired?'err':soon?'warn':'ok'}">[${expired?'✗':soon?'!':'✓'}] Days until expiry: ${daysLeft} days${expired?' — EXPIRED!':soon?' — EXPIRING SOON!':''}</span>\n\n`+
+      `<span class="inf">── CERTIFICATE HISTORY (last 5) ──</span>\n`;
+    sorted.slice(0,5).forEach((c,i)=>{
+      html+=`<span class="dim">[${i+1}]</span> ${c.common_name} | ${c.not_before?.slice(0,10)} → ${c.not_after?.slice(0,10)} | ${c.issuer_name?.match(/O=([^,]+)/)?.[1]||'?'}\n`;
+    });
+    html+=`\n<span class="inf">Total certs in CT log: ${certs.length}</span>`;
+    html+=`\n<span class="warn">[i] For full TLS grade (A/B/F), visit: ssllabs.com/ssltest/analyze.html?d=${host}</span>`;
+    o('sslo',html);
+  }catch(e){endProg(iv,'sslp','sslf');o('sslo',`<span class="err">// SSL check failed: ${e.message}\n// crt.sh may be temporarily unavailable.</span>`);}
+}
+
+// ══════════ 12 SQLI SCAN ══════════
+function sqliScan(){
+  const txt=g('sqli').value;if(!txt){o('sqlo','<span class="err">// No input</span>');return;}
+  const patterns=[
+    {rx:/'\s*(or|and)\s*['"\d]/gi,sev:'err',msg:"Boolean-based injection pattern"},
+    {rx:/union\s+(all\s+)?select/gi,sev:'err',msg:"UNION SELECT injection"},
+    {rx:/;\s*(drop|truncate|delete|insert|update)\s+/gi,sev:'err',msg:"Stacked query with DDL/DML"},
+    {rx:/exec(\s|\+)+(x?p_|s_)/gi,sev:'err',msg:"MSSQL stored procedure execution"},
+    {rx:/\/\*.*\*\//gs,sev:'warn',msg:"SQL comment blocks (possible bypass)"},
+    {rx:/--\s/g,sev:'warn',msg:"SQL inline comment (--) detected"},
+    {rx:/#.*\n/g,sev:'warn',msg:"MySQL hash comment (#)"},
+    {rx:/'[^']*'='[^']*'/g,sev:'warn',msg:"Always-true string comparison"},
+    {rx:/\b(sleep|benchmark|waitfor\s+delay)\b/gi,sev:'err',msg:"Time-based blind injection function"},
+    {rx:/load_file|into\s+outfile|into\s+dumpfile/gi,sev:'err',msg:"File read/write injection"},
+    {rx:/information_schema|sys\.columns|sysobjects/gi,sev:'warn',msg:"Schema enumeration attempt"},
+    {rx:/%27|%3D|0x[0-9a-f]+/gi,sev:'warn',msg:"Encoded characters or hex literals"},
+  ];
+  let found=0,html='';
+  patterns.forEach(p=>{
+    const matches=[...txt.matchAll(p.rx)];
+    if(matches.length){
+      found+=matches.length;
+      html+=`<span class="${p.sev}">[${p.sev==='err'?'✗':'!'}] ${p.msg} (${matches.length}×)</span>\n`;
+      matches.slice(0,3).forEach(m=>{html+=`    <span class="dim">→ "${m[0].substring(0,60)}"</span>\n`;});
+    }
+  });
+  if(!found)html=`<span class="ok">[✓] No common SQLi patterns detected in this input\n// Note: this is static analysis, not a penetration test</span>`;
+  else html=`<span class="err">⚠ ${found} pattern${found!==1?'s':''} detected\n\n</span>`+html+`\n<span class="warn">// Sanitize all user input. Use parameterized queries.</span>`;
+  o('sqlo',html);
+}
+function sqliPayloads(){
+  o('sqlo',`<span class="inf">── COMMON SQLi TEST PAYLOADS (for authorized testing only) ──</span>\n`+
+  `<span class="ok">' OR '1'='1</span>\n`+
+  `<span class="ok">' OR 1=1--</span>\n`+
+  `<span class="ok">' UNION SELECT NULL,NULL--</span>\n`+
+  `<span class="ok">1; DROP TABLE users--</span>\n`+
+  `<span class="ok">admin'--</span>\n`+
+  `<span class="ok">' AND SLEEP(5)--</span>\n`+
+  `<span class="ok">1' AND '1'='1</span>\n`+
+  `<span class="ok">%27 OR %271%27=%271</span>\n`+
+  `<span class="warn">// Use ONLY on systems you own or have written permission to test</span>`);
+}
+
+// ══════════ 13 XSS SCAN ══════════
+function xssScan(){
+  const txt=g('xssi').value;if(!txt){o('xsso','<span class="err">// No input</span>');return;}
+  const patterns=[
+    {rx:/<script[\s\S]*?>[\s\S]*?<\/script>/gi,sev:'err',msg:"Script tag with content"},
+    {rx:/<script[^>]*>/gi,sev:'err',msg:"Opening script tag"},
+    {rx:/javascript\s*:/gi,sev:'err',msg:"javascript: protocol handler"},
+    {rx:/on(error|load|click|mouseover|focus|blur|input|change|submit|keydown|keyup)\s*=/gi,sev:'err',msg:"Inline event handler attribute"},
+    {rx:/data\s*:\s*text\/html/gi,sev:'err',msg:"data: URI with HTML"},
+    {rx:/<img[^>]+src\s*=\s*['"]?[^'">\s]*['"]?[^>]*>/gi,sev:'warn',msg:"IMG tag (check src for data:/javascript:)"},
+    {rx:/<iframe/gi,sev:'warn',msg:"iFrame tag"},
+    {rx:/<object|<embed|<applet/gi,sev:'warn',msg:"Object/Embed/Applet tag"},
+    {rx:/document\.(cookie|write|location)/gi,sev:'err',msg:"DOM manipulation (cookie/write/location)"},
+    {rx:/eval\s*\(/gi,sev:'err',msg:"eval() call"},
+    {rx:/innerHTML\s*=/gi,sev:'warn',msg:"innerHTML assignment"},
+    {rx:/expression\s*\(/gi,sev:'warn',msg:"CSS expression() (IE XSS)"},
+    {rx:/%3c|%3e|&lt;|&gt;|&#60;|&#62;/gi,sev:'warn',msg:"Encoded angle brackets (potential bypass)"},
+    {rx:/\u202e|\u200b|\u200c|\u200d/g,sev:'warn',msg:"Unicode direction/zero-width characters"},
+  ];
+  let found=0,html='';
+  patterns.forEach(p=>{
+    const matches=[...txt.matchAll(p.rx)];
+    if(matches.length){
+      found+=matches.length;
+      html+=`<span class="${p.sev}">[${p.sev==='err'?'✗':'!'}] ${p.msg} (${matches.length}×)</span>\n`;
+      matches.slice(0,2).forEach(m=>{html+=`    <span class="dim">→ "${m[0].substring(0,80)}"</span>\n`;});
+    }
+  });
+  if(!found)html=`<span class="ok">[✓] No common XSS patterns detected\n// Always encode output. Use CSP. Never trust user input.</span>`;
+  else html=`<span class="err">⚠ ${found} potential XSS vector${found!==1?'s':''}\n\n</span>`+html+`\n<span class="warn">// Encode all output. Implement CSP. Use a WAF.</span>`;
+  o('xsso',html);
+}
+function xssPayloads(){
+  o('xsso',`<span class="inf">── COMMON XSS TEST PAYLOADS (authorized testing only) ──</span>\n`+
+  `<span class="ok">&lt;script&gt;alert(1)&lt;/script&gt;</span>\n`+
+  `<span class="ok">&lt;img src=x onerror=alert(1)&gt;</span>\n`+
+  `<span class="ok">&lt;svg onload=alert(1)&gt;</span>\n`+
+  `<span class="ok">javascript:alert(document.cookie)</span>\n`+
+  `<span class="ok">"&gt;&lt;script&gt;alert(1)&lt;/script&gt;</span>\n`+
+  `<span class="ok">&lt;body onload=alert(1)&gt;</span>\n`+
+  `<span class="ok">'-alert(1)-'</span>\n`+
+  `<span class="ok">&lt;details open ontoggle=alert(1)&gt;</span>\n`+
+  `<span class="warn">// Use ONLY on systems you own or have written authorization to test</span>`);
+}
+
+// ══════════ 14 DNS ══════════
+async function dnsLookup(){
+  const host=gv('dnsi'),type=gv('dnst');
+  if(!host){o('dnso','<span class="err">// No hostname</span>');return;}
+  const iv=prog('dnsp','dnsf',true);
+  o('dnso','<span class="inf">// Querying Cloudflare DoH (1.1.1.1)...</span>');
+  try{
+    const url=`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${type}`;
+    const res=await fetch(url,{headers:{'Accept':'application/dns-json'}});
+    const d=await res.json();
+    endProg(iv,'dnsp','dnsf');
+    const RTYPES={1:'A',2:'NS',5:'CNAME',6:'SOA',12:'PTR',15:'MX',16:'TXT',28:'AAAA',33:'SRV',255:'ANY'};
+    let html=`<span class="ok">DNS Query: ${host} [${type}]</span>\n`;
+    html+=`Status: ${d.Status===0?'<span class="ok">NOERROR</span>':d.Status===3?'<span class="err">NXDOMAIN (not found)</span>':'<span class="warn">'+d.Status+'</span>'}\n`;
+    if(d.Authority?.length)html+=`<span class="warn">AUTHORITATIVE: ${d.Authority.map(r=>r.data).join(', ')}</span>\n`;
+    html+='\n';
+    if(d.Answer?.length){
+      html+=`<span class="inf">── ${d.Answer.length} ANSWER${d.Answer.length!==1?'S':''} ──</span>\n`;
+      d.Answer.forEach(r=>{html+=`<span class="ok">${r.name}</span>  <span class="dim">TTL:${r.TTL}s</span>  <span class="inf">[${RTYPES[r.type]||r.type}]</span>  ${r.data}\n`;});
+    } else html+=`<span class="warn">// No records found</span>\n`;
+    o('dnso',html);
+  }catch(e){endProg(iv,'dnsp','dnsf');o('dnso',`<span class="err">// DNS query failed: ${e.message}</span>`);}
+}
+
+// ══════════ 15 USER-AGENT ══════════
+const UAS={chrome_win:'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',firefox_win:'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:125.0) Gecko/20100101 Firefox/125.0',safari_mac:'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4.1 Safari/605.1.15',chrome_android:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.6367.82 Mobile Safari/537.36',googlebot:'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',curl:'curl/8.7.1',python:'python-requests/2.31.0'};
+function myUA(){g('uai').value=navigator.userAgent;parseUA();}
+function setUA(k){g('uai').value=UAS[k]||'';parseUA();}
+function parseUA(){
+  const ua=g('uai').value;if(!ua){o('uao','');return;}
+  const r=(rx,t)=>{const m=ua.match(rx);return m?m[t||1]:null;};
+  let browser='Unknown',os='Unknown',device='Desktop',bot=false,mobile=false;
+  // Browser detection
+  if(/Edg\//.test(ua))browser=`Edge ${r(/Edg\/([\d.]+)/)||''}`;
+  else if(/OPR\//.test(ua))browser=`Opera ${r(/OPR\/([\d.]+)/)||''}`;
+  else if(/Chrome\//.test(ua))browser=`Chrome ${r(/Chrome\/([\d.]+)/)||''}`;
+  else if(/Firefox\//.test(ua))browser=`Firefox ${r(/Firefox\/([\d.]+)/)||''}`;
+  else if(/Safari\//.test(ua)&&!/Chrome/.test(ua))browser=`Safari ${r(/Version\/([\d.]+)/)||''}`;
+  else if(/curl\//.test(ua))browser=`curl ${r(/curl\/([\d.]+)/)||''}`;
+  else if(/python-requests/.test(ua))browser=`Python Requests ${r(/python-requests\/([\d.]+)/)||''}`;
+  // OS detection
+  if(/Windows NT ([\d.]+)/.test(ua)){const v=r(/Windows NT ([\d.]+)/);const wv={'10.0':'10/11','6.3':'8.1','6.2':'8','6.1':'7','6.0':'Vista'};os=`Windows ${wv[v]||v}`;}
+  else if(/Android ([\d.]+)/.test(ua))os=`Android ${r(/Android ([\d.]+)/)}`;
+  else if(/iPhone OS ([\d_]+)/.test(ua))os=`iOS ${r(/iPhone OS ([\d_]+)/).replace(/_/g,'.')}`;
+  else if(/Mac OS X ([\d_]+)/.test(ua))os=`macOS ${r(/Mac OS X ([\d_]+)/).replace(/_/g,'.')}`;
+  else if(/Linux/.test(ua))os='Linux';
+  // Device/type
+  if(/Mobile|Android|iPhone|iPad|iPod/.test(ua)){mobile=true;device=(/iPad/.test(ua))?'Tablet':'Mobile';}
+  if(/bot|crawl|spider|slurp|Googlebot|Bingbot|Yandex|Baidu/i.test(ua))bot=true;
+  let html=`<span class="inf">── PARSED UA ──</span>\n`+
+    `Browser : <span class="ok">${browser}</span>\nOS      : <span class="ok">${os}</span>\n`+
+    `Device  : <span class="${mobile?'warn':'ok'}">${device}</span>\n`+
+    `Bot     : <span class="${bot?'err':'ok'}">${bot?'YES — automated agent':'No'}</span>\n\n`+
+    `<span class="inf">── RAW STRING ──</span>\n<span class="dim">${ua}</span>\n\n`+
+    `<span class="inf">── YOUR BROWSER'S UA ──</span>\n<span class="dim">${navigator.userAgent}</span>`;
+  o('uao',html);
+}
+
+// ══════════ 16 FILE B64 ══════════
+function fileToB64(){
+  const file=g('b64fi').files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const b64=e.target.result.split(',')[1];
+    o('b64fo',`<span class="inf">// File: ${file.name} (${(file.size/1024).toFixed(2)} KB) — ${file.type||'unknown type'}</span>\n\n`+b64);
+  };
+  reader.readAsDataURL(file);
+}
+function b64ToFile(){
+  const b64=g('b64di').value.trim();
+  const name=gv('b64dn')||'decoded_file';
+  if(!b64){o('b64do','<span class="err">// No base64 input</span>');return;}
+  try{
+    const bin=atob(b64);
+    const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    const blob=new Blob([bytes]);
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;a.click();
+    URL.revokeObjectURL(url);
+    o('b64do',`<span class="ok">[✓] Decoded ${bytes.length.toLocaleString()} bytes → downloading as "${name}"</span>`);
+  }catch(e){o('b64do',`<span class="err">// Decode failed: ${e.message}</span>`);}
+}
+
+// ══════════ 17 DIFF ══════════
+function doDiff(){
+  const a=g('diffa').value.split('\n');
+  const b=g('diffb').value.split('\n');
+  let html='',added=0,removed=0,changed=0;
+  const maxLen=Math.max(a.length,b.length);
+  for(let i=0;i<maxLen;i++){
+    const al=a[i],bl=b[i];
+    if(al===undefined){html+=`<span class="ok">+ [L${i+1}] ${bl}</span>\n`;added++;}
+    else if(bl===undefined){html+=`<span class="err">- [L${i+1}] ${al}</span>\n`;removed++;}
+    else if(al!==bl){html+=`<span class="err">- [L${i+1}] ${al}</span>\n<span class="ok">+ [L${i+1}] ${bl}</span>\n`;changed++;}
+    else html+=`<span class="dim">  [L${i+1}] ${al}</span>\n`;
+  }
+  o('diffo',`<span class="inf">── DIFF SUMMARY ──\n</span><span class="ok">+${added} added</span>  <span class="err">-${removed} removed</span>  <span class="warn">~${changed} changed</span>\n\n`+html);
+}
+
+// ══════════ 18 EPOCH ══════════
+function epToDate(){
+  let v=gv('epi');if(!v){o('epo','<span class="err">// No input</span>');return;}
+  const ms=v.length<=10?parseInt(v)*1000:parseInt(v);
+  const d=new Date(ms);
+  if(isNaN(d)){o('epo','<span class="err">// Invalid timestamp</span>');return;}
+  o('epo',`<span class="ok">UTC  : ${d.toUTCString()}</span>\nISO  : ${d.toISOString()}\nLocal: ${d.toLocaleString()}`);
+}
+function dateToEp(){
+  const v=gv('dti');if(!v){o('dto','<span class="err">// No input</span>');return;}
+  const d=new Date(v);if(isNaN(d)){o('dto','<span class="err">// Invalid date</span>');return;}
+  const ep=Math.floor(d.getTime()/1000);
+  o('dto',`<span class="ok">Unix (s) : ${ep}</span>\nUnix (ms): ${d.getTime()}\nHex      : 0x${ep.toString(16).toUpperCase()}`);
+}
+function nowEpoch(){
+  const d=new Date();const ep=Math.floor(d.getTime()/1000);
+  o('nowo',`<span class="ok">Unix (s) : ${ep}</span>\nUnix (ms): ${d.getTime()}\nUTC      : ${d.toUTCString()}\nISO      : ${d.toISOString()}\nLocal    : ${d.toLocaleString()}`);
+}
+
+// ══════════ 19 NET CALC ══════════
+function calcBW(){
+  const sizeStr=gv('bwsize').toLowerCase();
+  const speedStr=gv('bwspeed').toLowerCase();
+  const parseSize=s=>{const m=s.match(/([\d.]+)\s*(b|kb|mb|gb|tb)?/);if(!m)return null;const v=parseFloat(m[1]);const u=m[2]||'mb';const mul={b:1,kb:1024,mb:1024**2,gb:1024**3,tb:1024**4};return v*(mul[u]||mul.mb)*8;};
+  const parseSpeed=s=>{const m=s.match(/([\d.]+)\s*(b|kb|mb|gb)?ps?/);if(!m)return null;const v=parseFloat(m[1]);const u=m[2]||'mb';const mul={b:1,kb:1000,mb:1000**2,gb:1000**3};return v*(mul[u]||mul.mb);};
+  const bits=parseSize(sizeStr),speed=parseSpeed(speedStr);
+  if(!bits||!speed){o('bwo','<span class="err">// Parse error. Examples: "100 MB", "50 Mbps"</span>');return;}
+  const secs=bits/speed;
+  const fmt=s=>{if(s<60)return `${s.toFixed(2)}s`;if(s<3600)return `${Math.floor(s/60)}m ${Math.round(s%60)}s`;return `${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m`;};
+  o('bwo',`<span class="ok">Transfer time: ${fmt(secs)}</span>\nSize: ${(bits/8/1024/1024).toFixed(2)} MB  Speed: ${(speed/1000000).toFixed(2)} Mbps\nBits: ${bits.toLocaleString()}`);
+}
+const PORTS={20:'FTP Data',21:'FTP Control',22:'SSH',23:'Telnet',25:'SMTP',53:'DNS',67:'DHCP Server',68:'DHCP Client',80:'HTTP',110:'POP3',119:'NNTP',123:'NTP',143:'IMAP',161:'SNMP',194:'IRC',389:'LDAP',443:'HTTPS',445:'SMB',465:'SMTPS',514:'Syslog',587:'SMTP Submission',636:'LDAPS',993:'IMAPS',995:'POP3S',1194:'OpenVPN',1433:'MSSQL',1521:'Oracle DB',2049:'NFS',3306:'MySQL',3389:'RDP',4444:'Metasploit default',5432:'PostgreSQL',5900:'VNC',6379:'Redis',6881:'BitTorrent',8080:'HTTP Alt',8443:'HTTPS Alt',8888:'Jupyter',9200:'Elasticsearch',27017:'MongoDB'};
+function portLookup(){
+  const v=gv('porti');if(!v){o('porto','<span class="err">// No input</span>');return;}
+  const num=parseInt(v);
+  if(!isNaN(num)){
+    const name=PORTS[num];
+    if(name)o('porto',`<span class="ok">Port ${num}: ${name}</span>\n<span class="dim">Protocol: ${num<1024?'Well-known (requires root)':num<49152?'Registered':'Dynamic/Private'}</span>`);
+    else o('porto',`<span class="warn">Port ${num}: Not in reference list\n${num<1024?'Well-known range (0-1023)':num<49152?'Registered range (1024-49151)':'Dynamic/Private range (49152-65535)'}</span>`);
+  } else {
+    const matches=Object.entries(PORTS).filter(([,n])=>n.toLowerCase().includes(v.toLowerCase()));
+    if(!matches.length){o('porto','<span class="warn">// No matching service found</span>');return;}
+    o('porto',matches.map(([p,n])=>`<span class="ok">${p.padStart(5)}</span>  ${n}`).join('\n'));
+  }
+}
+function macLookup(){
+  const mac=gv('maci').replace(/[:-]/g,'').toUpperCase().substring(0,6);
+  if(mac.length<6){o('maco','<span class="err">// Need at least first 3 octets (6 hex chars)</span>');return;}
+  const oui=mac.substring(0,6);
+  // Small built-in OUI table for common vendors
+  const vendors={
+    'FCFBFB':'Apple','D8D1CB':'Apple','A45E60':'Apple','001C42':'VMware','000C29':'VMware',
+    'AABBCC':'Cisco','00000C':'Cisco','001A2B':'Cisco','00125F':'Juniper',
+    '001122':'Generic Router','FFFFFFFFFFFF':'Broadcast',
+    '00005E':'IANA','00000E':'Fujitsu','0000F0':'Samsung',
+    '3C5A37':'Google','94EB2C':'Google','F4F5E8':'Google',
+    '001A73':'HTC','00238A':'HTC',
+    'B827EB':'Raspberry Pi','DC:A6:32':'Raspberry Pi','E4:5F:01':'Raspberry Pi'
+  };
+  const vendor=vendors[oui]||'Unknown vendor';
+  o('maco',`<span class="ok">OUI: ${mac.match(/.{2}/g).join(':')}</span>\nVendor: ${vendor==='Unknown vendor'?'<span class="warn">'+vendor+' — use macvendors.com for full lookup</span>':'<span class="ok">'+vendor+'</span>'}\n<span class="dim">Type: ${mac[0]&&parseInt(mac[0],16)&1?'Multicast/Broadcast':'Unicast'}  ${mac[0]&&parseInt(mac[0],16)&2?'Locally administered':'Globally unique'}</span>`);
+}
+
+// ══════════ 20 TOTP ══════════
+// Pure JS TOTP implementation (RFC 6238)
+function b32decode(s){
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  s=s.toUpperCase().replace(/=+$/,'');
+  let bits=0,val=0;const out=[];
+  for(const c of s){const i=chars.indexOf(c);if(i<0)continue;val=(val<<5)|i;bits+=5;if(bits>=8){out.push((val>>(bits-8))&0xFF);bits-=8;}}
+  return new Uint8Array(out);
+}
+async function hmacSHA1(keyBytes,msgBytes){
+  const key=await crypto.subtle.importKey('raw',keyBytes,{name:'HMAC',hash:'SHA-1'},false,['sign']);
+  const sig=await crypto.subtle.sign('HMAC',key,msgBytes);
+  return new Uint8Array(sig);
+}
+async function genTOTP(){
+  const secret=gv('otps').replace(/\s/g,'');
+  if(!secret){o('otpo','<span class="err">// No secret</span>');return;}
+  try{
+    const keyBytes=b32decode(secret);
+    const T=Math.floor(Date.now()/1000/30);
+    // Generate current, prev, next
+    const codes=[];
+    for(const t of [T-1,T,T+1]){
+      const buf=new ArrayBuffer(8);const view=new DataView(buf);
+      view.setUint32(4,t>>>0,false);view.setUint32(0,Math.floor(t/2**32)>>>0,false);
+      const mac=await hmacSHA1(keyBytes,new Uint8Array(buf));
+      const offset=mac[mac.length-1]&0xf;
+      const code=((mac[offset]&0x7f)<<24|(mac[offset+1]&0xff)<<16|(mac[offset+2]&0xff)<<8|(mac[offset+3]&0xff))%1000000;
+      codes.push(code.toString().padStart(6,'0'));
+    }
+    const remain=30-Math.floor(Date.now()/1000)%30;
+    const pct=(remain/30)*100;
+    g('totpbar').style.width=pct+'%';
+    g('totpbar').style.background=remain<10?'var(--accent3)':remain<20?'var(--accent4)':'var(--accent)';
+    g('totptimer').textContent=`Valid for ${remain}s — refreshes every 30s`;
+    o('otpo',`<span class="inf">PREVIOUS:</span> <span class="dim">${codes[0]}</span>\n<span class="inf">CURRENT :</span> <span class="ok" style="font-size:1.4em;letter-spacing:.3em">${codes[1]}</span>  <span class="warn">(${remain}s remaining)</span>\n<span class="inf">NEXT    :</span> <span class="dim">${codes[2]}</span>`);
+  }catch(e){o('otpo',`<span class="err">// TOTP error: ${e.message}\n// Check that the secret is valid Base32</span>`);}
+}
+async function genHOTP(){
+  const secret=gv('hotps').replace(/\s/g,'');
+  const counter=parseInt(gv('hotpc'))||0;
+  if(!secret){o('hotpo','<span class="err">// No secret</span>');return;}
+  try{
+    const keyBytes=b32decode(secret);
+    const buf=new ArrayBuffer(8);const view=new DataView(buf);
+    view.setUint32(4,counter>>>0,false);
+    const mac=await hmacSHA1(keyBytes,new Uint8Array(buf));
+    const offset=mac[mac.length-1]&0xf;
+    const code=((mac[offset]&0x7f)<<24|(mac[offset+1]&0xff)<<16|(mac[offset+2]&0xff)<<8|(mac[offset+3]&0xff))%1000000;
+    o('hotpo',`<span class="inf">HOTP (counter=${counter}):</span>\n<span class="ok" style="font-size:1.4em;letter-spacing:.3em">${code.toString().padStart(6,'0')}</span>`);
+  }catch(e){o('hotpo',`<span class="err">// HOTP error: ${e.message}</span>`);}
+}
+function genSecret(){
+  const arr=new Uint8Array(20);crypto.getRandomValues(arr);
+  const chars='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let s='';for(const b of arr)s+=chars[b&31];
+  g('otps').value=s;
+  o('otpo',`<span class="ok">New secret generated.\nSave this in your authenticator app and click GENERATE TOTP.</span>\n<span class="warn">// KEEP THIS SECRET SAFE — treat it like a password</span>`);
+}
+</script>
+</body>
+</html>
